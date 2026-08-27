@@ -77,6 +77,11 @@ module Jekyll
 
         nav["order"]
       end
+
+      def config
+        raw = data["config"]
+        raw.is_a?(Hash) ? raw : {}
+      end
     end
   end
 end

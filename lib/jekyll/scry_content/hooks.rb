@@ -11,6 +11,7 @@ module Jekyll
 
         manifests = Discovery.discover(site)
         Discovery.warn_missing_rulesets!(manifests, config)
+        Config.merge!(site, manifests)
         Stager.new(site, manifests).stage!
       end
     end

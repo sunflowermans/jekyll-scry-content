@@ -5,6 +5,7 @@ require "jekyll"
 require_relative "scry_content/version"
 require_relative "scry_content/manifest"
 require_relative "scry_content/discovery"
+require_relative "scry_content/config"
 require_relative "scry_content/stager"
 require_relative "scry_content/hooks"
 

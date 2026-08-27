@@ -7,7 +7,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["directsun"]
   spec.email = []
 
-  spec.summary = "Jekyll plugin that loads Scry adventure/ruleset content gems into a site."
+  spec.summary = "Jekyll plugin that loads Scry content gems (pages, assets, and config) into a site."
   spec.homepage = "https://github.com/sunflowermans/jekyll-scry-content"
   spec.license = "MIT"
 
