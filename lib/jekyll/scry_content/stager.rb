@@ -63,7 +63,7 @@ module Jekyll
               next unless File.file?(absolute)
 
               rel = Pathname.new(absolute).relative_path_from(root).to_s
-              next if rel == "manifest.yml"
+              next if manifest.skip_stage?(rel)
 
               if desired.key?(rel) && desired[rel] != absolute
                 Jekyll.logger.warn(

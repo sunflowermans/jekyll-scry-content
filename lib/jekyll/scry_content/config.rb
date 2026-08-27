@@ -2,8 +2,9 @@
 
 module Jekyll
   module ScryContent
-    # Merges `config:` fragments from content-gem manifests into `site.config`.
-    # Later gems overlay earlier gems; site `_config.yml` wins on conflicts.
+    # Merges YAML from each gem's `config_file` into `site.config` in memory.
+    # Files are never staged into the site source, so Jekyll does not read them
+    # as `_config.yml`. Later gems overlay earlier gems; site `_config.yml` wins.
     module Config
       module_function
 

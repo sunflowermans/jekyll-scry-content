@@ -79,9 +79,58 @@ module Jekyll
         nav["order"]
       end
 
+      # Path relative to content/, or nil. Inline mappings are not allowed.
+      def config_file
+        raw = data["config_file"]
+        return nil if raw.nil? || (raw.respond_to?(:empty?) && raw.empty?)
+        if raw.is_a?(Hash) || raw.is_a?(Array)
+          raise ArgumentError,
+                "#{gem_name}: config_file must be a filename (e.g. config.yml), not inline settings"
+        end
+
+        rel = raw.to_s.sub(%r{\A\./}, "")
+        raise ArgumentError, "#{gem_name}: config_file is empty" if rel.empty?
+        if rel.start_with?("/", "~") || rel.split("/").include?("..")
+          raise ArgumentError, "#{gem_name}: config_file must be a path under content/"
+        end
+        if jekyll_config_basename?(File.basename(rel))
+          raise ArgumentError,
+                "#{gem_name}: config_file cannot be #{File.basename(rel)} " \
+                "(Jekyll reads that name as site config)"
+        end
+
+        rel
+      end
+
       def config
-        raw = data["config"]
-        raw.is_a?(Hash) ? raw : {}
+        rel = config_file
+        return {} unless rel
+
+        require "yaml"
+
+        path = File.join(content_root, rel)
+        unless File.file?(path)
+          raise ArgumentError, "#{gem_name}: config_file #{rel.inspect} not found at #{path}"
+        end
+
+        loaded = YAML.safe_load(File.read(path), permitted_classes: [Date, Time, Symbol], aliases: true)
+        unless loaded.is_a?(Hash)
+          raise ArgumentError, "#{gem_name}: config_file #{rel.inspect} must be a YAML mapping"
+        end
+
+        loaded
+      end
+
+      def skip_stage?(rel)
+        return true if rel == "manifest.yml"
+        return true if config_file && rel == config_file
+        return true if jekyll_config_basename?(File.basename(rel))
+
+        false
+      end
+
+      def jekyll_config_basename?(name)
+        %w[_config.yml _config.yaml _config.toml].include?(name.to_s.downcase)
       end
 
       private
