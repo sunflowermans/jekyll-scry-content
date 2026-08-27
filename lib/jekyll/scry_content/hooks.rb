@@ -10,7 +10,7 @@ module Jekyll
         return if config["enabled"] == false
 
         manifests = Discovery.discover(site)
-        Discovery.warn_missing_rulesets!(manifests, config)
+        Discovery.warn_missing_requirements!(manifests, config)
         Config.merge!(site, manifests)
         Stager.new(site, manifests).stage!
       end

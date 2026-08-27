@@ -59,10 +59,11 @@ module Jekyll
       end
 
       def requires_rulesets
-        requires = data["requires"]
-        return [] unless requires.is_a?(Hash)
+        require_ids("rulesets")
+      end
 
-        Array(requires["rulesets"]).map(&:to_s)
+      def requires_content
+        require_ids("content")
       end
 
       def provides
@@ -81,6 +82,15 @@ module Jekyll
       def config
         raw = data["config"]
         raw.is_a?(Hash) ? raw : {}
+      end
+
+      private
+
+      def require_ids(key)
+        requires = data["requires"]
+        return [] unless requires.is_a?(Hash)
+
+        Array(requires[key]).map(&:to_s).reject(&:empty?)
       end
     end
   end

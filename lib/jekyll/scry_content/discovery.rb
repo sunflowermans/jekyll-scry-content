@@ -96,9 +96,14 @@ module Jekyll
         chosen
       end
 
+      def warn_missing_requirements!(manifests, config)
+        warn_missing_rulesets!(manifests, config)
+        warn_missing_content!(manifests, config)
+      end
+
       def warn_missing_rulesets!(manifests, config)
-        mode = (config["missing_ruleset"] || "warn").to_s
-        return if mode == "ignore"
+        error = config["missing_ruleset"].to_s == "error"
+        return unless error || warn_missing_ruleset?(config)
 
         provided = manifests.flat_map(&:provides).uniq
         manifests.each do |manifest|
@@ -106,13 +111,41 @@ module Jekyll
           next if missing.empty?
 
           message = "#{manifest.gem_name} requires ruleset(s) #{missing.join(', ')} but none are loaded"
-          case mode
-          when "error"
-            raise Jekyll::Errors::FatalException, "ScryContent: #{message}"
-          else
-            Jekyll.logger.warn("ScryContent:", message)
-          end
+          raise Jekyll::Errors::FatalException, "ScryContent: #{message}" if error
+
+          Jekyll.logger.warn("ScryContent:", message)
         end
+      end
+
+      def warn_missing_content!(manifests, config)
+        return unless warn_flag?(config, "warn_missing_content")
+
+        loaded = manifests.flat_map { |manifest| [manifest.id, manifest.gem_name] + manifest.provides }.uniq
+        manifests.each do |manifest|
+          missing = manifest.requires_content.reject { |id| loaded.include?(id) }
+          next if missing.empty?
+
+          Jekyll.logger.warn(
+            "ScryContent:",
+            "#{manifest.gem_name} requires content gem(s) #{missing.join(', ')} but none are loaded"
+          )
+        end
+      end
+
+      # Defaults to true. `missing_ruleset: ignore` still disables when the new key is omitted.
+      def warn_missing_ruleset?(config)
+        return warn_flag?(config, "warn_missing_ruleset") if config.key?("warn_missing_ruleset")
+
+        config["missing_ruleset"].to_s != "ignore"
+      end
+
+      def warn_flag?(config, key)
+        return true unless config.key?(key)
+
+        value = config[key]
+        return false if value == false || value.nil?
+
+        !%w[false off ignore].include?(value.to_s.downcase)
       end
     end
   end

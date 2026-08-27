@@ -21,7 +21,8 @@ scry_content:
   enabled: true
   only: []
   exclude: []
-  missing_ruleset: warn   # warn | error | ignore
+  warn_missing_ruleset: true   # default true
+  warn_missing_content: true   # default true
 ```
 
 ## Content gem shape
@@ -52,6 +53,18 @@ config:
 ```
 
 This is how `scry-rpg-callouts` registers Just the Docs callouts without editing the host `_config.yml`.
+
+## Soft dependencies
+
+A content gem can declare other content it needs:
+
+```yaml
+requires:
+  rulesets: [ose]            # ids from ruleset gems (`provides` / ruleset `id`)
+  content: [rpg-callouts]    # content-gem id or gem name
+```
+
+Missing requirements warn by default (`warn_missing_ruleset` and `warn_missing_content` are `true` if omitted). Set either flag to `false` to silence that check. `missing_ruleset: error` still fails the build; `missing_ruleset: ignore` still disables ruleset warnings when `warn_missing_ruleset` is omitted.
 
 ## Why symlinks?
 
