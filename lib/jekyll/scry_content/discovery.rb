@@ -52,7 +52,9 @@ module Jekyll
           )
         end
 
-        filter_manifests(manifests, config)
+        filtered = filter_manifests(manifests, config)
+        filtered.each(&:validate_schema!)
+        filtered
       end
 
       def filter_manifests(manifests, config)

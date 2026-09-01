@@ -39,7 +39,7 @@ module Jekyll
 
         Jekyll.logger.info(
           "ScryContent:",
-          "staged #{desired.length} path(s) from #{@manifests.map(&:gem_name).join(', ')}"
+          "staged #{desired.length} path(s) from #{@manifests.map(&:describe).join(', ')}"
         )
       end
 

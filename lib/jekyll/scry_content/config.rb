@@ -17,7 +17,7 @@ module Jekyll
           next if fragment.empty?
 
           combined = deep_merge(combined, fragment)
-          sources << manifest.gem_name
+          sources << manifest
         end
 
         return if combined.empty?
@@ -28,7 +28,7 @@ module Jekyll
 
         Jekyll.logger.info(
           "ScryContent:",
-          "merged config from #{sources.join(', ')}"
+          "merged config from #{sources.map(&:describe).join(', ')}"
         )
       end
 

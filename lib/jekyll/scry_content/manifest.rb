@@ -3,6 +3,7 @@
 module Jekyll
   module ScryContent
     class Manifest
+      SUPPORTED_SCHEMA_VERSIONS = [1].freeze
       VARIANT_PRIORITY = {
         "full-art" => 2,
         "placeholders" => 1
@@ -47,6 +48,48 @@ module Jekyll
 
       def title
         data["title"] || id
+      end
+
+      # Integer from the manifest, or nil if omitted.
+      def schema_version
+        raw = data["schema_version"]
+        return nil if raw.nil? || (raw.respond_to?(:empty?) && raw.empty?)
+
+        Integer(raw)
+      rescue ArgumentError, TypeError
+        raise ArgumentError,
+              "#{gem_name}: schema_version must be an integer, got #{raw.inspect}"
+      end
+
+      # Gemspec / Bundler version (what a Gemfile pins).
+      def gem_version
+        spec = Gem.loaded_specs[gem_name]
+        spec&.version&.to_s
+      end
+
+      # e.g. "scry-seers-sanctum 3.2.1"
+      def describe
+        label = gem_name.dup
+        label << " #{gem_version}" if gem_version && !gem_version.empty?
+        label
+      end
+
+      def validate_schema!
+        version = schema_version
+        if version.nil?
+          Jekyll.logger.warn(
+            "ScryContent:",
+            "#{gem_name}: manifest has no schema_version; assuming #{SUPPORTED_SCHEMA_VERSIONS.max}"
+          )
+          return
+        end
+
+        return if SUPPORTED_SCHEMA_VERSIONS.include?(version)
+
+        raise Jekyll::Errors::FatalException,
+              "ScryContent: #{gem_name}: unsupported schema_version #{version} " \
+              "(jekyll-scry-content #{Jekyll::ScryContent::VERSION} supports " \
+              "#{SUPPORTED_SCHEMA_VERSIONS.join(', ')})"
       end
 
       def content_root
